@@ -1,0 +1,21 @@
+{% extends 'jobs/base.html' %}
+
+{% block content %}
+<div class="card mx-auto mt-5" style="max-width:380px;">
+  <div class="card-body">
+    <h3 class="mb-3">Signup</h3>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <label>Username</label>
+      <input type="text" name="username" class="form-control mb-2" required>
+      <label>Email</label>
+      <input type="email" name="email" class="form-control mb-2">
+      <label>Password</label>
+      <input type="password" name="password" class="form-control mb-2" required>
+      <label>Profile Picture (optional)</label>
+      <input type="file" name="profile_pic" class="form-control mb-2" accept=".jpg,.png">
+      <button type="submit" class="btn btn-primary btn-block mt-2">Signup</button>
+    </form>
+    <div class="mt-2 text-muted">Already registered? <a href="{% url 'jobs:login' %}">Login</a></div>
+  </div>
+</div>
+{% endblock %}

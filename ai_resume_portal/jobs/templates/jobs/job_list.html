@@ -1,0 +1,88 @@
+{% extends 'jobs/base.html' %}
+{% load static %}
+{% block title %}Jobs – AI Resume{% endblock %}
+{% block content %}
+
+<section class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <h4 class="gradient-text mb-0">Open Positions</h4>
+    <p class="text-muted small mb-0">Browse all active jobs matched by the AI engine.</p>
+  </div>
+  {% if jobs %}
+    <span class="badge job-count-pill">
+      {{ jobs|length }} jobs available
+    </span>
+  {% endif %}
+</section>
+
+{% if jobs %}
+  <!-- Featured first job -->
+  {% with first_job=jobs.0 %}
+    <div class="featured-job-card mb-4">
+      <h5 class="mb-1">{{ first_job.title }}</h5>
+      <p class="small text-muted mb-1">
+        {{ first_job.company.name }} · {{ first_job.location|default:"Remote" }}
+      </p>
+      <p class="small text-muted mb-2">
+        {{ first_job.description|truncatewords:30 }}
+      </p>
+      <div class="d-flex flex-wrap align-items-center justify-content-between small">
+        <div class="mb-2 mb-sm-0">
+          <span class="badge soft-pill me-1">
+            {{ first_job.get_category_display|default:first_job.category }}
+          </span>
+          <span class="badge soft-pill">
+            {{ first_job.get_experience_level_display }}
+          </span>
+        </div>
+        <span class="text-muted">
+          Posted {{ first_job.created_at|date:"M d, Y" }}
+        </span>
+      </div>
+    </div>
+  {% endwith %}
+
+  <!-- Remaining jobs grid -->
+  <div class="row g-3">
+    {% for job in jobs|slice:"1:" %}
+      <div class="col-md-6 col-lg-4">
+        <div class="job-card h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between mb-1">
+            <h6 class="mb-0">{{ job.title }}</h6>
+            <span class="status-pill">Open</span>
+          </div>
+          <p class="small text-muted mb-1">
+            {{ job.company.name }} · {{ job.location|default:"Remote" }}
+          </p>
+          <div class="mb-2">
+            <span class="badge soft-pill me-1">
+              {{ job.get_category_display|default:job.category }}
+            </span>
+            <span class="badge soft-pill">
+              {{ job.get_experience_level_display }}
+            </span>
+          </div>
+          <p class="small text-muted flex-grow-1">
+            {{ job.description|truncatewords:18 }}
+          </p>
+          <div class="d-flex justify-content-between align-items-center mt-2 small">
+            <span class="text-muted">
+              Posted {{ job.created_at|date:"M d, Y" }}
+            </span>
+            <a
+  href="{% url 'jobs:job_detail' job.pk %}"
+  class="text-primary fw-semibold small"
+>
+  View & Apply →
+</a>
+
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No jobs yet.</p>
+{% endif %}
+
+{% endblock %}

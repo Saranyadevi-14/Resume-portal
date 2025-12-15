@@ -1,0 +1,114 @@
+{% extends 'jobs/base.html' %}
+{% block content %}
+<style>
+  .match-bar { height: 14px; }
+  .match-bar .progress-bar { width: var(--score); }
+</style>
+
+<h4 class="mb-3">{{ resume.title }}</h4>
+
+<div class="row">
+
+  <!-- Left side -->
+  <div class="col-md-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="text-muted">Total Words</h6>
+        <h3 class="fw-bold">{{ resume.total_words }}</h3>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="text-muted">Main Skills Found</h6>
+        {% if resume.main_skills %}
+          <p class="mb-0">{{ resume.main_skills }}</p>
+        {% else %}
+          <p class="text-muted mb-0">No skills matched from list.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <a href="{{ resume.file.url }}" class="btn btn-outline-primary w-100" target="_blank">
+      Download Original Resume
+    </a>
+  </div>
+
+  <!-- Right side -->
+  <div class="col-md-8">
+
+    <!-- Parsed Text -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+        <h6 class="text-muted mb-2">Parsed Text</h6>
+        {% if resume.parsed_text %}
+          <p style="white-space: pre-line; font-size: 0.9rem;">
+            {{ resume.parsed_text }}
+          </p>
+        {% else %}
+          <p class="text-muted">No text extracted from this file.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ⭐ Top Matching Jobs -->
+    <h5 class="mt-4">Top Matching Jobs</h5>
+    <table class="table table-sm bg-white shadow-sm">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Company</th>
+          <th>Score</th>
+          <th>Matched Skills</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in resume.matches.all %}
+          <tr>
+            <td>{{ m.job.title }}</td>
+            <td>{{ m.job.company.name }}</td>
+
+            <!-- Score bar -->
+            <td>
+              <div class="progress match-bar" style="--score: {{ m.match_score }}%;">
+                <div class="progress-bar">{{ m.match_score|floatformat:0 }}%</div>
+              </div>
+            </td>
+
+            <td>
+              {% if m.matched_skills %}
+                {{ m.matched_skills|join:", " }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+
+            <!-- APPLY + SAVE buttons -->
+            <td>
+
+              <form method="post" action="{% url 'jobs:apply_job' m.job.pk resume.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-success mb-1">Apply</button>
+              </form>
+
+              <form method="post" action="{% url 'jobs:toggle_save_job' m.job.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-primary">Save</button>
+              </form>
+
+            </td>
+
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-muted text-center">No matches yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

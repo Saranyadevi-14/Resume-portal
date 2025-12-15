@@ -1,0 +1,141 @@
+{% extends 'jobs/base.html' %}
+{% load static %}
+{% block title %}HireSmart AI – Smarter Hiring{% endblock %}
+{% block content %}
+<style>
+  /* Hero */
+.glass-hero {
+    position: relative;
+    background:
+        url("/static/images/ai bg img.png") center/cover no-repeat;
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+    color: black;
+}
+.hero-heading {
+    letter-spacing: -0.03em;
+    color: #999b9e;
+}
+
+.hero-subtext {
+    font-size: 25px;
+    color: #eef1f4;
+    max-width: 700px;
+}
+
+</style>
+<!-- HERO (centered) -->
+<section class="hero-lg glass-hero mb-5 text-center">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <h1 class="display-4 fw-bold hero-heading mb-3">
+        <span class="gradient-text d-block">
+          Automating Resume Screening
+        </span>
+        <span class="d-block">
+          with Intelligent Job Recommendations
+        </span>
+      </h1>
+
+      <p class="hero-subtext mb-4 mx-auto">
+        This platform uses AI and Machine Learning to analyze resumes, identify skills,
+        and recommend suitable job roles, reducing manual effort and improving
+        recruitment efficiency.
+      </p>
+
+      <div class="d-flex flex-wrap gap-3 mb-4 justify-content-center">
+        <a href="{% url 'jobs:upload_resume' %}" class="btn btn-primary hero-cta">
+          Upload Resume & Get Matches
+        </a>
+        <a href="{% url 'jobs:about' %}" class="btn btn-outline-light hero-secondary">
+          Learn More
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY SECTION – 5 colored cards like screenshot -->
+<section class="mb-5">
+  <h5 class="section-title mb-3 text-center" style="font-size: 33px;">
+    Why AI‑Powered Resume Screening Works Better
+  </h5>
+
+  <div class="row g-3 justify-content-center feature-row">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="feature-box fb-1">
+        <span class="feature-icon">📄</span>
+        <p class="small mb-0">Automatic resume parsing & keyword extraction.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="feature-box fb-2">
+        <span class="feature-icon">🧠</span>
+        <p class="small mb-0">Skill‑based AI matching for every job.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="feature-box fb-3">
+        <span class="feature-icon">📊</span>
+        <p class="small mb-0">Clear match scores & insights for HR.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="feature-box fb-4">
+        <span class="feature-icon">⚙</span>
+        <p class="small mb-0">End‑to‑end pipeline from upload to application.</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="feature-box fb-5">
+        <span class="feature-icon">✨</span>
+        <p class="small mb-0">Modern, clean interface for candidates & HR.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS BAR (blue full width box like screenshot) -->
+<section class="metrics-strip mb-5">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <span class="small text-white-50" style="font-size: 25px;">AI‑powered resume screening and shortlisting</span>
+    </div>
+    <div class="col-md-6 text-md-end mt-2 mt-md-0">
+      <button class="btn btn-light btn-sm rounded-pill me-2">Let’s Collaborate</button>
+      <button class="btn btn-outline-light btn-sm rounded-pill">View Details</button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS SECTION (left text – right image placeholder) -->
+<section class="mb-5">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6">
+      <h5 class="section-title mb-3">How AI ResumeSmart Simplifies Hiring</h5>
+      <p class="text-muted small mb-2" style="font-size: 18px;">
+        From resume upload to final shortlisting, every step is automated using
+        your parsing logic, TF‑IDF matching, and skill comparison.
+      </p>
+      <ul class="small text-muted list-unstyled mb-0" style="font-size: 20px;">
+        <li>• Candidates upload resumes and instantly see top‑matching jobs.</li>
+        <li>• HR teams review parsed resumes, match scores, and update status.</li>
+        <li>• Applications, saved jobs, and company applicants are tracked in one place.</li>
+      </ul>
+    </div>
+
+    <!-- right side: you can replace this with an image -->
+    <div class="col-lg-6">
+      <div class="glass-card h-100 d-flex align-items-center justify-content-center">
+        <!-- placeholder image; replace with real chart PNG -->
+        <img src="{% static 'images/AI.png' %}" alt="Faster Time to Hire"
+             class="img-fluid">
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

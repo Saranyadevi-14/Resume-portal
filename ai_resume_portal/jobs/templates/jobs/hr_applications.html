@@ -1,0 +1,63 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Applicants – {{ company.name }}{% endblock %}
+{% block content %}
+
+<h4 class="mb-3 gradient-text">Applicants for {{ company.name }}</h4>
+
+<form method="get" class="mb-3 d-flex align-items-center gap-2">
+  <label class="small text-muted mb-0">Filter by status:</label>
+  <select name="status" onchange="this.form.submit()" class="form-select w-auto">
+    <option value="">All</option>
+    <option value="applied" {% if request.GET.status == 'applied' %}selected{% endif %}>Applied</option>
+    <option value="shortlisted" {% if request.GET.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+    <option value="rejected" {% if request.GET.status == 'rejected' %}selected{% endif %}>Rejected</option>
+    <option value="hired" {% if request.GET.status == 'hired' %}selected{% endif %}>Hired</option>
+  </select>
+</form>
+
+<div class="glass-card p-0">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Applicant</th>
+          <th>Job</th>
+          <th>Resume</th>
+          <th>Status</th>
+          <th>Applied At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in applications %}
+          <tr>
+            <td>{{ a.applicant.username }}</td>
+            <td>{{ a.job.title }}</td>
+            <td>
+              {% if a.resume %}
+                <a href="{% url 'jobs:resume_detail' a.resume.pk %}">View Resume</a>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ a.get_status_display }}</td>
+            <td>{{ a.applied_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td>
+              <form method="post" action="{% url 'jobs:hr_change_status' a.pk %}" class="d-inline-block">
+                {% csrf_token %}
+                <select name="status" onchange="this.form.submit()" class="form-select form-select-sm">
+                  <option value="applied" {% if a.status == 'applied' %}selected{% endif %}>Applied</option>
+                  <option value="shortlisted" {% if a.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                  <option value="rejected" {% if a.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                  <option value="hired" {% if a.status == 'hired' %}selected{% endif %}>Hired</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

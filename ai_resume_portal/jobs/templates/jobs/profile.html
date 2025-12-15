@@ -1,0 +1,152 @@
+{% extends 'jobs/base.html' %}
+{% load static %}
+{% block title %}Profile – AI Resume{% endblock %}
+{% block content %}
+
+<section class="page-header mb-4">
+  <h4 class="gradient-text mb-1">Candidate Profile</h4>
+  <p class="text-muted small mb-0">Overview of your profile, resumes, match insights and saved jobs.</p>
+</section>
+
+<div class="profile-layout">
+  <!-- LEFT SIDE: candidate header + navigation pills -->
+  <aside class="profile-sidebar glass-card">
+    <div class="d-flex align-items-center mb-3">
+      <div class="profile-avatar">
+        <span>{{ request.user.username|first|upper }}</span>
+      </div>
+      <div class="ms-3">
+        <h5 class="mb-1">{{ request.user.get_full_name|default:request.user.username }}</h5>
+        <p class="small text-muted mb-1" style="font-size: 12px;">{{ request.user.email|default:"No email added" }}</p>
+        <span class="badge soft-pill small">Location • Not set</span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3 small">
+      <span class="profile-pill">Resumes: {{ resumes|length }}</span>
+      <span class="profile-pill">Applications: {{ applications|length }}</span>
+      <span class="profile-pill">Saved Jobs: {{ saved_jobs|length }}</span>
+    </div>
+
+    <ul class="nav flex-column profile-nav small">
+      <li class="nav-item"><span class="nav-link active">Overview</span></li>
+      <li class="nav-item"><span class="nav-link disabled">Skills &amp; Experience (coming soon)</span></li>
+      <li class="nav-item"><span class="nav-link disabled">Settings (coming soon)</span></li>
+    </ul>
+  </aside>
+
+  <!-- RIGHT SIDE: details cards -->
+  <section class="profile-main">
+    <!-- Account summary -->
+    <div class="glass-card mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">Account Summary</h6>
+        <span class="small text-muted">Joined: {{ request.user.date_joined|date:"M d, Y" }}</span>
+      </div>
+      <div class="row small">
+        <div class="col-md-4 mb-2">
+          <strong>Username</strong><br>{{ request.user.username }}
+        </div>
+        <div class="col-md-4 mb-2">
+          <strong>Email</strong><br>{{ request.user.email|default:"—" }}
+        </div>
+        <div class="col-md-4 mb-2">
+          <strong>Last login</strong><br>{{ request.user.last_login|date:"M d, Y H:i"|default:"—" }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumes -->
+    <div class="glass-card mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">Uploaded Resumes</h6>
+        <a href="{% url 'jobs:upload_resume' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+          + Upload New
+        </a>
+      </div>
+
+      <ul class="list-unstyled small mb-0">
+        {% for r in resumes %}
+          <li class="mb-2 d-flex justify-content-between align-items-center profile-row">
+            <div>
+              <a href="{% url 'jobs:resume_detail' r.pk %}" class="fw-semibold">
+                {{ r.title }}
+              </a>
+              <span class="text-muted ms-1">· {{ r.total_words }} words</span>
+            </div>
+
+            <div class="text-end">
+              <span class="text-muted d-block">
+                {{ r.uploaded_at|date:"SHORT_DATETIME_FORMAT" }}
+              </span>
+              <span class="badge soft-pill">
+                Matches: {{ r.matches.count }}
+              </span>
+
+              <!-- ✅ DELETE BUTTON -->
+              <form
+                method="post"
+                action="{% url 'jobs:delete_resume' r.pk %}"
+                class="mt-1"
+                onsubmit="return confirm('Are you sure you want to delete this resume?');"
+              >
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">
+                  Remove
+                </button>
+              </form>
+            </div>
+          </li>
+        {% empty %}
+          <li class="text-muted">No resumes uploaded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Applications -->
+    <div class="glass-card mb-3">
+      <h6 class="mb-2">Recent Applications</h6>
+      <ul class="list-unstyled small mb-0">
+        {% for a in applications %}
+          <li class="mb-2 profile-row">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ a.job.title }}</strong> — {{ a.job.company.name }}
+                <span class="badge soft-pill ms-1">{{ a.get_status_display }}</span>
+              </div>
+              <span class="text-muted">
+                {{ a.applied_at|date:"SHORT_DATETIME_FORMAT" }}
+              </span>
+            </div>
+          </li>
+        {% empty %}
+          <li class="text-muted">No applications yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Saved jobs -->
+    <div class="glass-card">
+      <h6 class="mb-2">Saved Jobs</h6>
+      <ul class="list-unstyled small mb-0">
+        {% for s in saved_jobs %}
+          <li class="mb-2 d-flex justify-content-between align-items-center profile-row">
+            <div>
+              <strong>{{ s.job.title }}</strong> — {{ s.job.company.name }}
+              <span class="text-muted d-block">
+                {{ s.job.location|default:"Remote" }} · {{ s.job.get_experience_level_display }}
+              </span>
+            </div>
+            <span class="text-muted">
+              Saved {{ s.saved_at|date:"M d" }}
+            </span>
+          </li>
+        {% empty %}
+          <li class="text-muted">No saved jobs.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'jobs/base.html' %}
+{% load static %}
+<style>
+  .upload-hero {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background:
+        
+        url("/static/images/images.jpeg") center/cover no-repeat;
+    padding: 2.2rem 1.5rem;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.18);
+    margin-bottom: 2rem;
+}
+</style>
+{% block title %}Upload Resume – AI Resume{% endblock %}
+{% block content %}
+
+<div class="upload-hero">
+  <div class="upload-overlay">
+    <h4 class="mb-3 text-white">Upload Resume</h4>
+
+    <form id="resume-upload-form"
+          method="post"
+          enctype="multipart/form-data"
+          class="glass-card p-3 p-md-4">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text"
+               name="title"
+               class="form-control"
+               placeholder="e.g. Senior Python Developer CV">
+      </div>
+
+      <!-- Drag & Drop area -->
+      <div id="drop-zone" class="drop-zone mb-3">
+        <div class="dz-inner text-center">
+          <div class="dz-icon mb-2">📄</div>
+          <p class="mb-1"><strong>Drag &amp; drop your resume here</strong></p>
+          <p class="text-muted small mb-2">PDF or DOCX · Max 5 MB</p>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill">
+            Browse Files
+          </button>
+          <input id="file-input"
+                 type="file"
+                 name="file"
+                 accept=".pdf,.docx"
+                 class="d-none">
+          <p id="file-name" class="small text-muted mt-2 mb-0"></p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-100">
+        Upload &amp; Analyze
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Simple drag & drop script -->
+<script>
+  (function () {
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileNameLabel = document.getElementById('file-name');
+    const browseBtn = dropZone.querySelector('button');
+
+    function setFile(file) {
+      if (!file) return;
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+      fileNameLabel.textContent = file.name;
+    }
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('drop-zone-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('drop-zone-active');
+      });
+    });
+
+    dropZone.addEventListener('drop', function (e) {
+      const file = e.dataTransfer.files[0];
+      if (file) setFile(file);
+    });
+
+    browseBtn.addEventListener('click', function () {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) fileNameLabel.textContent = file.name;
+    });
+  })();
+</script>
+
+{% endblock %}

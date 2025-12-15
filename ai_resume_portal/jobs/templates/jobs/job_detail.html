@@ -1,0 +1,54 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ job.title }} – AI Resume{% endblock %}
+{% block content %}
+
+<section class="glass-card mb-4">
+  <h4>{{ job.title }}</h4>
+  <p class="text-muted">
+    {{ job.company.name }} · {{ job.location|default:"Remote" }}
+  </p>
+
+  <p>{{ job.description }}</p>
+
+  <div class="mb-2">
+    <span class="badge soft-pill">
+      {{ job.get_category_display }}
+    </span>
+    <span class="badge soft-pill">
+      {{ job.get_experience_level_display }}
+    </span>
+  </div>
+</section>
+
+<section class="glass-card">
+  <h6 class="mb-3">Apply with your Resume</h6>
+
+  {% if resumes %}
+    <ul class="list-unstyled">
+      {% for r in resumes %}
+        <li class="mb-2 d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ r.title }}</strong>
+            <span class="text-muted small">
+              · {{ r.total_words }} words
+            </span>
+          </div>
+
+          <a
+            href="{% url 'jobs:apply_job' job.pk r.pk %}"
+            class="btn btn-sm btn-primary rounded-pill"
+          >
+            Apply
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">
+      No resume found.
+      <a href="{% url 'jobs:upload_resume' %}">Upload one</a>
+    </p>
+  {% endif %}
+</section>
+
+{% endblock %}

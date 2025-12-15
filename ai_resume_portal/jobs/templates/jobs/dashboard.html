@@ -1,0 +1,67 @@
+{% extends 'jobs/base.html' %}
+{% block content %}
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted">Total Jobs</h6>
+        <h3 class="fw-bold">{{ total_jobs }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted">Total Resumes</h6>
+        <h3 class="fw-bold">{{ total_resumes }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h5 class="mb-3">Current Openings</h5>
+<table class="table table-hover bg-white shadow-sm">
+  <thead>
+    <tr>
+      <th>Job Title</th>
+      <th>Category</th>
+      <th>Status</th>
+      <th>Location</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for job in jobs %}
+    <tr>
+      <td>{{ job.title }}</td>
+      <td>{{ job.category }}</td>
+      <td>{{ job.get_status_display }}</td>
+      <td>{{ job.location }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4" class="text-center text-muted">No jobs yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h5 class="mt-5 mb-3">Recent Resumes</h5>
+<table class="table table-sm bg-white shadow-sm">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>User</th>
+      <th>Words</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in recent_resumes %}
+    <tr>
+      <td><a href="{% url 'jobs:resume_detail' r.pk %}">{{ r.title }}</a></td>
+      <td>{{ r.user.username }}</td>
+      <td>{{ r.total_words }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="3" class="text-muted text-center">No resumes yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
